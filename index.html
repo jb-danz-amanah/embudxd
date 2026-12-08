@@ -153,6 +153,23 @@ button:hover,.btn-main:hover,.btn-mini:hover,.btn-action:hover{
 }
 
 </style>
+
+<style id="final-accessibility-polish">
+:focus-visible{outline:2px solid #c084fc!important;outline-offset:3px}
+button:disabled{opacity:.55!important;cursor:not-allowed!important;filter:grayscale(.25)}
+input,select,textarea{max-width:100%}
+img{max-width:100%}
+@media(max-width:360px){
+ .app-header{padding:12px;gap:9px}
+ .brand-title{font-size:19px}
+ .container{padding-left:12px;padding-right:12px}
+ .grid,.panel-catalog-grid{gap:8px}
+ .card-title{font-size:16px}
+ .card-price{font-size:18px}
+ .sheet-footer{gap:6px;padding:10px}
+ .btn-action{padding:11px 6px;font-size:16px}
+}
+</style>
 </head>
 <body>
 <div id="loading" class="loading-screen"><div class="portal-particles"></div><div class="portal-loader"><div class="portal-ring"></div><div class="portal-core">DANZ<br><small>× DAPZ</small></div><div class="portal-title">JB DANZ × DAPZ STORE</div><div class="portal-sub">✦ DIGITAL MARKETPLACE ✦</div><div class="portal-sub" style="color:#10b981;margin-top:-12px">SECURE • FAST • TRUSTED</div><div class="portal-xp"><i></i></div><div class="portal-title" style="font-size:19px;color:#c4b5fd">LOADING WORLD...</div></div></div>
@@ -254,8 +271,8 @@ window.setProductType=type=>{const file=type==="file";$("productType").value=fil
 window.toggleAuthMode=()=>{isLoginMode=!isLoginMode;window.__authIsLogin=isLoginMode;$("authTitle").textContent=isLoginMode?"LOGIN":"DAFTAR";$("authSub").textContent=isLoginMode?"Masuk ke JB DANZ X DAPZ":"Buat akun baru";$("authBtn").textContent=isLoginMode?"MASUK":"DAFTAR";$("authToggle").textContent=isLoginMode?"Belum punya akun? Daftar":"Sudah punya akun? Login";$("confirmPassGroup").style.display=isLoginMode?"none":"block"};
 window.handleAuth=async()=>{const email=$("authEmail").value.trim(),pass=$("authPass").value,verify=$("authPassVerif").value;if(!email||!pass)return showToast("⚠️ Email dan password wajib diisi!");if(!isLoginMode&&pass.length<6)return showToast("⚠️ Password minimal 6 karakter");if(!isLoginMode&&!verify)return showToast("⚠️ Ulangi password kamu!");if(!isLoginMode&&pass!==verify)return showToast("⚠️ Password tidak cocok");loading(true);try{if(isLoginMode){await signInWithEmailAndPassword(auth,email,pass)}else{await createUserWithEmailAndPassword(auth,email,pass)}}catch(e){const messages={"auth/invalid-email":"Format email tidak valid.","auth/user-not-found":"Akun belum terdaftar.","auth/wrong-password":"Password salah.","auth/invalid-credential":"Email atau password salah.","auth/email-already-in-use":"Email sudah terdaftar. Silakan login.","auth/weak-password":"Password minimal 6 karakter.","auth/network-request-failed":"Koneksi gagal. Periksa internet lalu coba lagi.","auth/operation-not-allowed":"Login email/password belum diaktifkan di Firebase Authentication.","auth/too-many-requests":"Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.","auth/user-disabled":"Akun ini dinonaktifkan di Firebase Authentication.","auth/invalid-api-key":"Konfigurasi Firebase API key tidak valid."};showToast("❌ "+(messages[e.code]||e.message||"Gagal autentikasi"));console.error("Auth error:",e.code,e.message)}finally{loading(false)}};
 window.handleLogout=async()=>{if(await uiConfirm("Yakin mau keluar?","Keluar akun"))await signOut(auth)};
-onAuthStateChanged(auth,async user=>{loading(true);try{if(!user){currentUser=null;userData=null;$("screenApp").classList.remove("active");$("screenSetup").classList.remove("active");$("screenAuth").classList.add("active");document.body.style.backgroundImage="radial-gradient(circle at 50% 0%,#1a0b2e 0%,transparent 50%)";return}currentUser=user;const ref=doc(db,"users",user.uid),snap=await getDoc(ref);if(!snap.exists()||!snap.data().username){$("screenAuth").classList.remove("active");$("screenSetup").classList.add("active");$("screenApp").classList.remove("active");return}userData=snap.data();if(!userData.userId){try{await updateDoc(ref,{userId:user.uid});userData.userId=user.uid;}catch(uidError){console.warn("UID update:",uidError)}}if(userData.isHidden){await signOut(auth);showToast("❌ Akun kamu dinonaktifkan Owner.");return}if(userData.isPremium&&userData.premiumUntil&&Date.now()>=userData.premiumUntil){await updateDoc(ref,{isPremium:false,premiumUntil:null,vipDays:null,vipTier:null,vipDiscountPercent:null});userData.isPremium=false;userData.premiumUntil=null}document.body.style.backgroundImage=userData.wallpaper?`url("${userData.wallpaper}")`:"radial-gradient(circle at 50% 0%,#1a0b2e 0%,transparent 50%)";await loadApp();ensureInboxButton();checkGlobalWarning()}catch(e){console.error(e);showToast("❌ Gagal memuat akun: "+e.message)}finally{loading(false)}});
-window.saveUsername=async()=>{const name=$("setupName").value.trim();if(name.length<3)return showToast("⚠️ Nama minimal 3 huruf");loading(true);try{const q=query(collection(db,"users"),where("username","==",name)),found=await getDocs(q);if(!found.empty)return showToast("❌ Nama sudah dipakai!");await setDoc(doc(db,"users",currentUser.uid),{username:name,email:currentUser.email,userId:currentUser.uid,joinedAt:Date.now(),isPremium:false,totalBought:0,isHidden:false});userData={username:name,email:currentUser.email,userId:currentUser.uid,isPremium:false,totalBought:0,isHidden:false};await loadApp()}catch(e){showToast("❌ Gagal: "+e.message)}finally{loading(false)}};
+onAuthStateChanged(auth,async user=>{loading(true);try{if(!user){currentUser=null;userData=null;$("screenApp").classList.remove("active");$("screenSetup").classList.remove("active");$("screenAuth").classList.add("active");document.body.style.backgroundImage="radial-gradient(circle at 50% 0%,#1a0b2e 0%,transparent 50%)";return}currentUser=user;const ref=doc(db,"users",user.uid),snap=await getDoc(ref);if(!snap.exists()||!snap.data().username){$("screenAuth").classList.remove("active");$("screenSetup").classList.add("active");$("screenApp").classList.remove("active");return}userData=snap.data();if(!userData.userId){try{await updateDoc(ref,{userId:user.uid});userData.userId=user.uid;}catch(uidError){console.warn("UID update:",uidError)}}if(userData.isHidden){await signOut(auth);showToast("❌ Akun kamu dinonaktifkan Owner.");return}if(userData.isPremium&&userData.premiumUntil&&Date.now()>=userData.premiumUntil){await updateDoc(ref,{isPremium:false,premiumUntil:null,vipDays:null,vipTier:null,vipDiscountPercent:null});userData.isPremium=false;userData.premiumUntil=null}document.body.style.backgroundImage=userData.wallpaper?`url("${userData.wallpaper}")`:"radial-gradient(circle at 50% 0%,#1a0b2e 0%,transparent 50%)";await loadApp();ensureInboxButton();checkGlobalWarning();if(userData.welcomeSeen===false)window.showWelcomeGuide?.()}catch(e){console.error(e);showToast("❌ Gagal memuat akun: "+e.message)}finally{loading(false)}});
+window.saveUsername=async()=>{const name=$("setupName").value.trim();if(name.length<3)return showToast("⚠️ Nama minimal 3 huruf");loading(true);try{const q=query(collection(db,"users"),where("username","==",name)),found=await getDocs(q);if(!found.empty)return showToast("❌ Nama sudah dipakai!");await setDoc(doc(db,"users",currentUser.uid),{username:name,email:currentUser.email,userId:currentUser.uid,joinedAt:Date.now(),isPremium:false,totalBought:0,isHidden:false,welcomeSeen:false});userData={username:name,email:currentUser.email,userId:currentUser.uid,isPremium:false,totalBought:0,isHidden:false,welcomeSeen:false};await loadApp();window.showWelcomeGuide?.()}catch(e){showToast("❌ Gagal: "+e.message)}finally{loading(false)}};
 async function loadApp(){try{await ensurePublicId();const s=await getDoc(doc(db,"settings","config"));if(s.exists()){const cfg=s.data();globalDiscount=Number(cfg.discountPercent??5);if(Array.isArray(cfg.categories)&&cfg.categories.length)categories=cfg.categories;if(Array.isArray(cfg.cheatCategories)&&cfg.cheatCategories.length)cheatCategories=cfg.cheatCategories}}catch(e){console.warn(e)}$("screenAuth").classList.remove("active");$("screenSetup").classList.remove("active");$("screenApp").classList.add("active");$("profileName").innerHTML=escapeHTML(userData.username)+(userData.isPremium?` <span class="badge-vip vip-inline">VIP ${vipTierFor(userData)?.name||"MEMBER"} <small class="vip-days">${vipDuration(userData)}</small></span>`:"");$("profileEmail").textContent=currentUser.email;if($("profileUserId"))$("profileUserId").textContent="ID USER: "+(userData.userId||"-");$("profileAvatar").innerHTML=userData.profilePic?`<img src="${userData.profilePic}" alt="Foto profil">`:`<span>${escapeHTML(userData.username.charAt(0).toUpperCase())}</span>`;const owner=currentUser.email===OWNER_EMAIL;$("fabAdd").style.display=owner?"block":"none";$("navDashboard").style.display=owner?"flex":"none";$("fCategory").innerHTML=categories.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");$("fFileCategory").innerHTML=cheatCategories.map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join("");$("cheatChips").innerHTML="";renderCheatChips();$("chipsContainer").innerHTML=[["all","Semua"],["ready","Ready"],["sold","Sold"],...categories.map(c=>[c,c])].map(([v,l],i)=>`<div class="chip ${i===0?"active":""}" onclick="window.setFilter('${escapeHTML(v)}',this)">${escapeHTML(l)}</div>`).join("");window.switchTab("Katalog");await loadProducts()}
 window.switchTab=tab=>{if(tab==="Dashboard"&&currentUser?.email!==OWNER_EMAIL)return showToast("Akses ditolak");["Katalog","Riwayat","Profil","Dashboard"].forEach(t=>{const p=$("tab"+t),n=$("nav"+t);if(p)p.style.display="none";if(n)n.classList.remove("active")});$("tab"+tab).style.display="flex";$("nav"+tab).classList.add("active");$("fabAdd").style.display=tab==="Katalog"&&currentUser?.email===OWNER_EMAIL?"block":"none";if(tab==="Dashboard")openOwnerDashboard()};
 async function loadProducts(){try{if(productsUnsub)return;productsUnsub=onSnapshot(collection(db,"products"),snap=>{products=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));renderGrid()},e=>{console.error(e);showToast("❌ Katalog gagal disinkronkan: "+e.message);productsUnsub=null})}catch(e){console.error(e);showToast("❌ Gagal memuat katalog: "+e.message)}}
@@ -289,11 +306,23 @@ window.openDetail=id=>{const p=products.find(x=>x.id===id);if(!p)return;const is
 $("detailBody").innerHTML=`${!isFile&&p.image?`<img src="${p.image}" class="detail-img">`:""}<div class="detail-title">${escapeHTML(p.title)}</div>${!isFile?`<div class="product-inventory detail-inventory"><span>Stok: ${money(p.stock??0)}</span><span>Sold: ${money(p.sold??0)}</span></div>`:""}<div id="detailPrice" class="detail-price">Rp ${money(price)}</div>${isFile?'<div class="detail-specs">FILE CHEAT</div>':`<div class="detail-specs">${specs.map(s=>`<div class="detail-spec-row">${s.key?`<span class="k">${escapeHTML(s.key)}</span>`:""}${s.val?`<span class="v">${escapeHTML(s.val)}</span>`:""}</div>`).join("")||"Tidak ada spesifikasi."}</div>`}${p.link?.url?`<a href="${escapeHTML(p.link.url)}" target="_blank" rel="noopener" class="btn-link">${escapeHTML(p.link.name||"Link tambahan")}</a>`:""}<div class="voucher-box"><label class="form-label">KODE DISKON</label><input id="voucherInput" class="form-control" placeholder="Masukkan kode voucher"><button class="btn-mini vip" id="applyVoucherBtn" style="width:100%;margin-top:8px">GUNAKAN KODE</button><div id="voucherStatus" class="voucher-status">Diskon VIP: ${vipPct}% · VIP hanya berlaku untuk produk akun, bukan file cheat. Diskon terbesar yang dipakai.</div></div><div class="wa-btns"><button class="btn-wa-1" id="wa1">Admin 1</button><button class="btn-wa-2" id="wa2">Admin 2</button></div>`;
 const refresh=()=>{const vp=appliedVoucher?Number(appliedVoucher.percent)||0:0,best=Math.max(vipPct,vp),total=Math.round(price*(1-best/100));$("detailPrice").innerHTML=best?`<span style="text-decoration:line-through;font-size:18px;color:#ef4444">Rp ${money(price)}</span><br>Rp ${money(total)} <small style="font-size:16px;color:var(--vip)">(-${best}%)</small>`:`Rp ${money(price)}`;return {best,total}};
 $("applyVoucherBtn").onclick=async()=>{const code=$("voucherInput").value.trim().toUpperCase();if(!code)return showToast("Masukkan kode voucher");try{const snap=await getDoc(doc(db,"vouchers",code));if(!snap.exists())throw new Error("Kode voucher tidak ditemukan");const v=snap.data();if(v.active===false)throw new Error("Voucher tidak aktif");if(v.expiresAt&&Date.now()>Number(v.expiresAt))throw new Error("Voucher kedaluwarsa");if(v.maxUses&&Number(v.usedCount||0)>=Number(v.maxUses))throw new Error("Kuota voucher habis");if(v.audience==="vip"&&!userData?.isPremium)throw new Error("Voucher khusus VIP");if(v.audience==="regular"&&userData?.isPremium)throw new Error("Voucher khusus member reguler");appliedVoucher={id:code,...v};const {best}=refresh();$("voucherStatus").textContent=`Kode ${code} aktif. Diskon terbaik ${best}%.`;showToast("Voucher berhasil digunakan")}catch(e){appliedVoucher=null;refresh();$("voucherStatus").textContent=e.message;showToast(e.message)}};
-const send=async admin=>{const {best,total}=refresh();if(appliedVoucher&&!voucherCounted){try{await runTransaction(db,async tx=>{const ref=doc(db,"vouchers",appliedVoucher.id),snap=await tx.get(ref);if(!snap.exists())throw new Error("Voucher tidak tersedia");const v=snap.data();if(v.active===false)throw new Error("Voucher tidak aktif");if(v.expiresAt&&Date.now()>Number(v.expiresAt))throw new Error("Voucher kedaluwarsa");if(v.maxUses&&Number(v.usedCount||0)>=Number(v.maxUses))throw new Error("Kuota voucher habis");if(v.audience==="vip"&&!userData?.isPremium)throw new Error("Voucher khusus VIP");if(v.audience==="regular"&&userData?.isPremium)throw new Error("Voucher khusus member reguler");tx.update(ref,{usedCount:Number(v.usedCount||0)+1})});voucherCounted=true}catch(e){showToast(e.message);return}}
+const send=async admin=>{const waWindow=window.open("about:blank","_blank");const {best,total}=refresh();if(appliedVoucher&&!voucherCounted){try{await runTransaction(db,async tx=>{const ref=doc(db,"vouchers",appliedVoucher.id),snap=await tx.get(ref);if(!snap.exists())throw new Error("Voucher tidak tersedia");const v=snap.data();if(v.active===false)throw new Error("Voucher tidak aktif");if(v.expiresAt&&Date.now()>Number(v.expiresAt))throw new Error("Voucher kedaluwarsa");if(v.maxUses&&Number(v.usedCount||0)>=Number(v.maxUses))throw new Error("Kuota voucher habis");if(v.audience==="vip"&&!userData?.isPremium)throw new Error("Voucher khusus VIP");if(v.audience==="regular"&&userData?.isPremium)throw new Error("Voucher khusus member reguler");tx.update(ref,{usedCount:Number(v.usedCount||0)+1})});voucherCounted=true}catch(e){if(waWindow)waWindow.close();showToast(e.message);return}}
 const voucherText=appliedVoucher?`\nVoucher: ${appliedVoucher.code} (-${appliedVoucher.percent}%)`:"";
 
-const historyRef=await addDoc(collection(db,"users",currentUser.uid,"history"),{productId:p.id,title:p.title,type:isFile?"file":"product",category:p.category||"",price,total,discount:best,orderId:order,status:"Menunggu konfirmasi",admin:Number(admin)===Number(WA_ADMIN1)?"Admin 1":"Admin 2",adminNumber:admin,createdAt:Date.now(),username:userData.username||"",userId:userData.userId||""});
-const msg=`Hallo Admin saya\nNama: ${userData.username}\nID: ${userData.userId||"-"}\n\nIngin memesan produk\nNama produk: ${p.title}${isFile?"\nJenis: FILE CHEAT":`\nSpesifikasi:\n${specs.map(x=>`- ${x.key}: ${x.val}`).join("\n")||"-"}`}\n\nHarga: Rp ${money(price)}\nHarga diskon: Rp ${money(total)}\nDiskon: ${best}%${voucherText}\nOrder ID: ${order}\n\nReady?`;window.open(`https://wa.me/${admin}?text=${encodeURIComponent(msg)}`,"_blank")};
+const historyRef=doc(collection(db,"users",currentUser.uid,"history"));
+if(!isFile){
+  try{await runTransaction(db,async tx=>{
+    const productRef=doc(db,"products",p.id),productSnap=await tx.get(productRef);
+    if(!productSnap.exists())throw new Error("Produk sudah tidak tersedia.");
+    const latest=productSnap.data(),stock=Math.max(0,Math.floor(Number(latest.stock)||0));
+    if(stock<1)throw new Error("Stok produk habis. Silakan pilih produk lain.");
+    tx.update(productRef,{stock:stock-1,sold:Math.max(0,Math.floor(Number(latest.sold)||0))+1,status:stock-1>0?"ready":"sold"});
+    tx.set(historyRef,{productId:p.id,title:p.title,type:"product",category:p.category||"",price,total,discount:best,orderId:order,status:"Menunggu konfirmasi",admin:Number(admin)===Number(WA_ADMIN1)?"Admin 1":"Admin 2",adminNumber:admin,createdAt:Date.now(),username:userData.username||"",userId:userData.userId||""});
+  });}catch(stockError){if(waWindow)waWindow.close();showToast(stockError.message||"Stok gagal diperbarui.");return;}
+}else{
+  await setDoc(historyRef,{productId:p.id,title:p.title,type:"file",category:p.category||"",price,total,discount:best,orderId:order,status:"Menunggu konfirmasi",admin:Number(admin)===Number(WA_ADMIN1)?"Admin 1":"Admin 2",adminNumber:admin,createdAt:Date.now(),username:userData.username||"",userId:userData.userId||""});
+}
+const msg=`Hallo Admin saya\nNama: ${userData.username}\nID: ${userData.userId||"-"}\n\nIngin memesan produk\nNama produk: ${p.title}${isFile?"\nJenis: FILE CHEAT":`\nSpesifikasi:\n${specs.map(x=>`- ${x.key}: ${x.val}`).join("\n")||"-"}`}\n\nHarga: Rp ${money(price)}\nHarga diskon: Rp ${money(total)}\nDiskon: ${best}%${voucherText}\nOrder ID: ${order}\n\nReady?`;const waUrl=`https://wa.me/${admin}?text=${encodeURIComponent(msg)}`;if(waWindow)waWindow.location.href=waUrl;else window.location.href=waUrl;};
 $("wa1").onclick=()=>send(WA_ADMIN1);$("wa2").onclick=()=>send(WA_ADMIN2);refresh();$("sheetOverlay").classList.add("show");$("detailSheet").classList.add("show")};
 window.closeDetail=()=>{$("detailSheet").classList.remove("show");$("sheetOverlay").classList.remove("show")};
 window.openSettings=()=>{$("sheetOverlay").classList.add("show");$("settingsSheet").classList.add("show")};window.closeSettings=()=>{$("settingsSheet").classList.remove("show");$("sheetOverlay").classList.remove("show")};
@@ -313,6 +342,14 @@ window.inspectUser=async uid=>{if(currentUser?.email!==OWNER_EMAIL)return;try{co
 window.removeUserMedia=async(uid,key)=>{if(currentUser?.email!==OWNER_EMAIL||!["profilePic","wallpaper"].includes(key))return;if(!await uiConfirm("Hapus media user ini?","Hapus media"))return;try{await updateDoc(doc(db,"users",uid),{[key]:""});showToast("Media user dihapus");await window.inspectUser(uid)}catch(e){showToast(e.message)}};
 // Legacy prompt-based history picker removed; searchable custom picker is defined below.
 
+// Welcome guide for newly registered members.
+window.showWelcomeGuide=async()=>{
+  if(!currentUser||!userData||userData.welcomeSeen!==false)return;
+  let wrap=document.getElementById("danzWelcomeGuide");
+  if(!wrap){wrap=document.createElement("div");wrap.id="danzWelcomeGuide";wrap.className="danz-welcome";wrap.innerHTML=`<div class="danz-welcome-card"><h2>SELAMAT DATANG DI JB DANZ X DAPZ STORE!</h2><p style="color:#c4b5d8">Tempat melihat produk, memilih layanan, dan memantau pesananmu.</p><ul><li><b>Katalog:</b> lihat produk akun, layanan panel, dan file yang tersedia.</li><li><b>Detail produk:</b> periksa harga, stok, spesifikasi, dan diskon sebelum memesan.</li><li><b>Pesan lewat Admin:</b> tekan Admin 1 atau Admin 2 untuk mencatat pesanan dan membuka WhatsApp admin.</li><li><b>Riwayat:</b> pantau status pesanan dari menu Profil.</li><li><b>Kotak surat:</b> baca pengumuman Owner. Pesan biasa dapat dibalas jika Owner mengizinkannya.</li><li><b>VIP:</b> nikmati diskon khusus produk akun selama masa aktif VIP.</li></ul><p style="font-size:13px;color:#a78bfa">Pastikan detail pesanan benar sebelum mengirim pesan ke admin.</p><button class="btn-main" id="danzWelcomeClose">MULAI JELAJAH</button></div>`;document.body.appendChild(wrap);}
+  wrap.classList.add("show");
+  document.getElementById("danzWelcomeClose").onclick=async()=>{wrap.classList.remove("show");try{await updateDoc(doc(db,"users",currentUser.uid),{welcomeSeen:true});userData.welcomeSeen=true;}catch(e){console.warn("Welcome flag:",e)}};
+};
 // ===== OWNER DASHBOARD REVISION =====
 let ownerUsersCache = [];
 let ownerSelectedUid = null;
@@ -351,11 +388,13 @@ window.openOwnerDashboard=async()=>{
       <p class="voucher-meta">Tambah/edit produk cheat melalui tombol tambah pada katalog, lalu pilih tab FILE CHEAT.</p></div>
     </section>
     <div class="owner-panel-card">
-      <div class="owner-panel-title">PESAN / WARNING USER</div>
+      <div class="owner-panel-title">PUSAT MEMBER · VIP & PESAN</div>
       <label class="form-label">PENERIMA</label>
       <div class="owner-choice"><button id="warnAllBtn" class="active" onclick="window.setWarningAudience('all')">SEMUA USER</button><button id="warnPickBtn" onclick="window.setWarningAudience('one')">PILIH USER</button></div>
-      <div id="warningUserPicker" style="display:none"><select id="warningTargetUid" class="form-control"></select></div>
+      <div id="warningUserPicker" style="display:block"><label class="form-label">TARGET VIP / USER</label><select id="warningTargetUid" class="form-control"></select></div>
+      <label class="form-label">ATUR VIP MEMBER TERPILIH</label><div class="owner-panel-row"><select id="ownerVipDuration" class="form-control"><option value="7">VIP 7 Hari</option><option value="15">VIP 15 Hari</option><option value="30">VIP 30 Hari</option><option value="90">VIP 90 Hari</option><option value="180">VIP 180 Hari</option><option value="365">VIP 365 Hari</option><option value="permanent">VIP Permanen</option></select><button class="btn-mini vip" onclick="window.grantVipFromHub()">BERI VIP</button></div>
       <label class="form-label">JENIS PESAN</label><select id="ownerWarningType" class="form-control"><option value="warning">Peringatan (merah)</option><option value="message">Pesan biasa</option></select>
+      <label class="form-label">IZINKAN USER MEMBALAS?</label><select id="ownerReplyAllowed" class="form-control"><option value="yes">Boleh dibalas</option><option value="no">Tidak bisa dibalas</option></select>
       <textarea id="ownerWarningText" class="form-control" rows="3" placeholder="Tulis pesan untuk user..."></textarea>
       <div class="owner-panel-row"><button class="btn-mini vip" onclick="window.sendOwnerMessage()">KIRIM PESAN</button><button class="btn-mini del" onclick="window.clearOwnerMessage()">HAPUS PESAN</button></div>
     </div>
@@ -389,7 +428,25 @@ window.setWarningAudience=mode=>{
   warningAudience=mode;
   $("warnAllBtn")?.classList.toggle("active",mode==="all");
   $("warnPickBtn")?.classList.toggle("active",mode==="one");
-  if($("warningUserPicker"))$("warningUserPicker").style.display=mode==="one"?"block":"none";
+  if($("warningUserPicker"))$("warningUserPicker").style.display="block";
+};
+window.grantVipFromHub=async()=>{
+  if(currentUser?.email!==OWNER_EMAIL)return;
+  const uid=$("warningTargetUid")?.value;if(!uid)return showToast("Pilih user terlebih dahulu.");
+  const choice=$("ownerVipDuration")?.value||"7";
+  try{
+    if(choice==="permanent"){
+      await updateDoc(doc(db,"users",uid),{isPremium:true,premiumUntil:null,vipDays:0,vipTier:"PERMANEN",vipDiscountPercent:12});
+      showToast("VIP permanen berhasil diberikan.");
+    }else{
+      const days=Number(choice),tier=VIP_TIERS[days];if(!tier)return showToast("Durasi VIP tidak valid.");
+      const ref=doc(db,"users",uid),snap=await getDoc(ref);if(!snap.exists())throw new Error("User tidak ditemukan.");
+      const u=snap.data(),base=u.isPremium&&(!u.premiumUntil||Number(u.premiumUntil)>Date.now())?(Number(u.premiumUntil)||Date.now()):Date.now();
+      await updateDoc(ref,{isPremium:true,premiumUntil:base+days*86400000,vipDays:days,vipTier:tier.name,vipDiscountPercent:tier.discount});
+      showToast(`VIP ${days} hari berhasil diberikan.`);
+    }
+    await openOwnerDashboard();
+  }catch(e){showToast("Gagal mengatur VIP: "+e.message);}
 };
 window.sendOwnerMessage=async()=>{
   if(currentUser?.email!==OWNER_EMAIL)return;
@@ -400,7 +457,7 @@ window.sendOwnerMessage=async()=>{
     const targets=warningAudience==="one"?[ownerUsersCache.find(u=>u.id===$("warningTargetUid").value)].filter(Boolean):ownerUsersCache;
     if(!targets.length)return showToast("Tidak ada user penerima.");
     for(const u of targets){
-      await addDoc(mailRefFor(u.id),{message,type,senderRole:"owner",createdAt:Date.now(),read:false});
+      await addDoc(mailRefFor(u.id),{message,type,senderRole:"owner",replyAllowed:type==="message"&&$("ownerReplyAllowed")?.value!=="no",createdAt:Date.now(),read:false});
       if(warningAudience==="one")await setDoc(doc(db,"users",u.id),{ownerNotice:payload},{merge:true});
     }
     if(warningAudience==="all")await setDoc(doc(db,"settings","config"),{warning:payload},{merge:true});
@@ -434,7 +491,7 @@ window.savePersonalDiscount=async()=>{
 window.grantPremium=uid=>{
   if(currentUser?.email!==OWNER_EMAIL)return;
   vipTargetUid=uid;
-  const choices=Object.entries(VIP_TIERS).map(([days,t])=>`<button class="vip-tier-choice" onclick="window.confirmManualVip(${days})"><strong>VIP ${days} HARI</strong><span>${t.name}</span><b>DISKON ${t.discount}%</b></button>`).join("");
+  const choices=Object.entries(VIP_TIERS).map(([days,t])=>`<button class="vip-tier-choice" onclick="window.confirmManualVip(${days})"><strong>VIP ${days} HARI</strong><span>${t.name}</span><b>DISKON ${t.discount}%</b></button>`).join("")+`<button class="vip-tier-choice" onclick="window.confirmPermanentVip()"><strong>VIP PERMANEN</strong><span>AKTIF TANPA BATAS</span><b>DISKON 12%</b></button>`;
   ownerOpenModal("PILIH TINGKAT VIP",`<p class="voucher-meta">Semakin lama masa VIP, semakin besar diskon produk akun. Diskon VIP tidak berlaku untuk file cheat.</p><div class="vip-tier-grid">${choices}</div>`);
 };
 window.confirmManualVip=async days=>{
@@ -447,6 +504,11 @@ window.confirmManualVip=async days=>{
     showToast(`VIP ${days} HARI ${tier.name} aktif · Diskon ${tier.discount}%`);
     window.closeOwnerRevisionModal();vipTargetUid=null;await openOwnerDashboard();
   }catch(e){showToast("Gagal memberi VIP: "+e.message);}
+};
+window.confirmPermanentVip=async()=>{
+  if(currentUser?.email!==OWNER_EMAIL||!vipTargetUid)return;
+  try{await updateDoc(doc(db,"users",vipTargetUid),{isPremium:true,premiumUntil:null,vipDays:0,vipTier:"PERMANEN",vipDiscountPercent:12});showToast("VIP PERMANEN berhasil diberikan.");window.closeOwnerRevisionModal();vipTargetUid=null;await openOwnerDashboard();}
+  catch(e){showToast("Gagal memberi VIP permanen: "+e.message);}
 };
 window.confirmGrantVip=async days=>window.confirmManualVip(Number(days));
 
@@ -654,7 +716,7 @@ window.openOwnerInbox=async()=>{
     const snap=await getDocs(query(mailRefFor(currentUser.uid),orderBy("createdAt","desc")));
     memberMailCache=snap.docs.map(d=>({id:d.id,...d.data()}));
     const legacy=inboxNoticeItems.filter(n=>!memberMailCache.some(m=>m.senderRole==="owner"&&(m.message||"")===(n.message||"")&&(m.type||"message")===(n.type||"message"))).map(n=>({id:noticeKeyFor(n),message:n.message,type:n.type||"message",createdAt:n.createdAt,senderRole:"owner",legacy:true,replyAllowed:(n.type||"message")!=="warning"}));
-    const all=[...memberMailCache.map(m=>({...m,replyAllowed:m.senderRole==="owner"&&(m.type||"message")!=="warning"})),...legacy].sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+    const all=[...memberMailCache.map(m=>({...m,replyAllowed:m.senderRole==="owner"&&(m.type||"message")!=="warning"&&m.replyAllowed!==false})),...legacy].sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
     const host=document.getElementById("memberMailList");
     host.innerHTML=all.length?all.map(m=>`<div class="mail-message ${m.senderRole==="member"?"member":(m.type||"message")==="warning"?"warning":"owner"}"><b>${m.senderRole==="member"?"BALASAN KAMU":(m.type||"message")==="warning"?"⚠ WARNING":"PESAN OWNER"}</b><p>${escapeHTML(m.message||"")}</p><small>${new Date(Number(m.createdAt)||Date.now()).toLocaleString("id-ID")}</small><div class="mail-actions">${m.legacy?"":`<button onclick="window.deleteMyMail('${m.id}')">HAPUS</button>`}${m.replyAllowed?`<button onclick="window.replyOwnerMail('${m.id}')">BALAS PESAN</button>`:""}</div></div>`).join(""):'<div class="owner-inbox-empty">Belum ada pesan.</div>';
     inboxNoticeItems.forEach(n=>setNoticeState(noticeKeyFor(n),{read:true}));updateInboxDot();
@@ -676,14 +738,14 @@ window.sendMailToMember=async uid=>{
   if(currentUser?.email!==OWNER_EMAIL)return;
   const message=$("ownerMailText_"+uid)?.value.trim();if(!message)return showToast("Tulis pesan terlebih dahulu.");
   const type=$("ownerMailType_"+uid)?.value||"message";
-  try{await addDoc(mailRefFor(uid),{message,type,senderRole:"owner",createdAt:Date.now(),read:false});showToast(type==="warning"?"Warning terkirim.":"Pesan terkirim ke kotak surat member.");$("ownerMailText_"+uid).value="";}catch(e){showToast("Gagal mengirim: "+e.message)}
+  try{await addDoc(mailRefFor(uid),{message,type,senderRole:"owner",replyAllowed:type==="message"&&($("ownerMailReply_"+uid)?.value||"yes")==="yes",createdAt:Date.now(),read:false});showToast(type==="warning"?"Warning terkirim.":"Pesan terkirim ke kotak surat member.");$("ownerMailText_"+uid).value="";}catch(e){showToast("Gagal mengirim: "+e.message)}
 };
 window.openOwnerMemberMail=async uid=>{
   if(currentUser?.email!==OWNER_EMAIL)return;
   const u=ownerUsersCache.find(x=>x.id===uid);if(!u)return;
   let history="";
   try{const ms=await getDocs(query(mailRefFor(uid),orderBy("createdAt","desc")));history=ms.docs.map(d=>{const m=d.data();return `<div class="mail-message ${m.senderRole==="member"?"member":"owner"}"><b>${m.senderRole==="member"?"BALASAN MEMBER":"PESAN OWNER"}</b><p>${escapeHTML(m.message||"")}</p><small>${new Date(Number(m.createdAt)||Date.now()).toLocaleString("id-ID")}</small></div>`}).join("");}catch(e){history=`<p class="voucher-meta">Riwayat pesan belum bisa dimuat: ${escapeHTML(e.message)}</p>`;}
-  ownerOpenModal("KOTAK SURAT MEMBER",`<p>${escapeHTML(u.username||u.email||"Member")} · ID ${escapeHTML(u.userId||"-")}</p><div style="max-height:38vh;overflow:auto">${history||'<p class="voucher-meta">Belum ada percakapan.</p>'}</div><hr style="border-color:#49345b;margin:12px 0"><select id="ownerMailType_${uid}" class="form-control"><option value="message">Pesan biasa (bisa dibalas)</option><option value="warning">Warning (tidak bisa dibalas)</option></select><textarea id="ownerMailText_${uid}" class="form-control" rows="4" placeholder="Tulis pesan..."></textarea><button class="btn-main" onclick="window.sendMailToMember('${uid}')">KIRIM KE KOTAK SURAT</button>`);
+  ownerOpenModal("KOTAK SURAT MEMBER",`<p>${escapeHTML(u.username||u.email||"Member")} · ID ${escapeHTML(u.userId||"-")}</p><div style="max-height:38vh;overflow:auto">${history||'<p class="voucher-meta">Belum ada percakapan.</p>'}</div><hr style="border-color:#49345b;margin:12px 0"><select id="ownerMailType_${uid}" class="form-control"><option value="message">Pesan biasa (bisa dibalas)</option><option value="warning">Warning (tidak bisa dibalas)</option></select><label class="form-label">IZINKAN BALASAN</label><select id="ownerMailReply_${uid}" class="form-control"><option value="yes">Boleh dibalas</option><option value="no">Tidak bisa dibalas</option></select><textarea id="ownerMailText_${uid}" class="form-control" rows="4" placeholder="Tulis pesan..."></textarea><button class="btn-main" onclick="window.sendMailToMember('${uid}')">KIRIM KE KOTAK SURAT</button>`);
 };
 const priorOwnerDashboardForMail=window.openOwnerDashboard;
 window.openOwnerDashboard=async()=>{
@@ -745,7 +807,7 @@ window.renderOwnerUsersList=()=>{
   const host=$("userListContainer");if(!host)return;
   const q=($("ownerUserSearch")?.value||"").trim().toLowerCase();
   const filtered=ownerUsersCache.filter(u=>[u.username,u.email,u.userId,u.id].some(v=>String(v||"").toLowerCase().includes(q)));
-  host.innerHTML=filtered.length?filtered.map(u=>`<div class="owner-user-card"><div class="owner-user-top"><div class="owner-user-avatar">${escapeHTML((u.username||"U").charAt(0).toUpperCase())}</div><div class="owner-user-info"><div class="name">${escapeHTML(u.username||"Tanpa Nama")}</div><div class="email">${escapeHTML(u.email||"Email kosong")}</div><div class="email owner-id">ID: ${escapeHTML(u.userId||"-")}</div></div></div><div class="owner-user-meta"><span class="user-tag">${u.isPremium&&(!u.premiumUntil||Number(u.premiumUntil)>Date.now())?"MEMBER VIP":"MEMBER REGULER"}</span>${u.isPremium?`<span class="user-tag vip">VIP ${escapeHTML(u.vipTier||vipTierFor(u)?.name||"MEMBER")} • ${vipDuration(u)}</span>`:""}<span class="user-tag">Gabung ${u.joinedAt?new Date(u.joinedAt).toLocaleDateString("id-ID"):"-"}</span></div><div class="owner-user-actions"><button class="btn-mini vip" onclick="window.handleVipButton('${u.id}',${!!u.isPremium})">${u.isPremium?"CABUT VIP":"BERI VIP"}</button><button class="btn-mini" onclick="window.inspectUser('${u.id}')">PERIKSA</button><button class="btn-mini" onclick="window.openAddHistory('${u.id}')">+ RIWAYAT</button><button class="btn-mini" onclick="window.openPersonalDiscount('${u.id}')">DISKON</button><button class="btn-mini del" onclick="window.deleteUser('${u.id}')">NONAKTIFKAN</button><button class="btn-mini" onclick="window.openOwnerMemberMail('${u.id}')">PESAN</button></div></div>`).join(""):'<div class="voucher-meta">'+(q?'User tidak ditemukan.':'Belum ada user.')+'</div>';
+  host.innerHTML=filtered.length?filtered.map(u=>`<div class="owner-user-card"><div class="owner-user-top"><div class="owner-user-avatar">${escapeHTML((u.username||"U").charAt(0).toUpperCase())}</div><div class="owner-user-info"><div class="name">${escapeHTML(u.username||"Tanpa Nama")}</div><div class="email">${escapeHTML(u.email||"Email kosong")}</div><div class="email owner-id">ID: ${escapeHTML(u.userId||"-")}</div></div></div><div class="owner-user-meta"><span class="user-tag">${u.isPremium&&(!u.premiumUntil||Number(u.premiumUntil)>Date.now())?"MEMBER VIP":"MEMBER REGULER"}</span>${u.isPremium?`<span class="user-tag vip">VIP ${escapeHTML(u.vipTier||vipTierFor(u)?.name||"MEMBER")} • ${vipDuration(u)}</span>`:""}<span class="user-tag">Gabung ${u.joinedAt?new Date(u.joinedAt).toLocaleDateString("id-ID"):"-"}</span></div><div class="owner-user-actions"><button class="btn-mini" onclick="window.inspectUser('${u.id}')">PERIKSA</button><button class="btn-mini" onclick="window.openAddHistory('${u.id}')">+ RIWAYAT</button><button class="btn-mini" onclick="window.openPersonalDiscount('${u.id}')">DISKON</button><button class="btn-mini del" onclick="window.deleteUser('${u.id}')">NONAKTIFKAN</button><button class="btn-mini" onclick="window.openOwnerMemberMail('${u.id}')">PESAN</button></div></div>`).join(""):'<div class="voucher-meta">'+(q?'User tidak ditemukan.':'Belum ada user.')+'</div>';
 
 };
 // OWNER ORDER CONTROL: read member history and let Owner update order states.
@@ -754,9 +816,9 @@ window.refreshOwnerOrders=async()=>{
  const host=$("ownerOrdersList");if(!host)return;host.innerHTML='<div class="voucher-meta">Memuat pesanan...</div>';
  try{
   const usersSnap=await getDocs(collection(db,"users"));const rows=[];
-  for(const u of usersSnap.docs){const hs=await getDocs(query(collection(db,"users",u.id,"history"),orderBy("createdAt","desc")));hs.forEach(h=>{const d=h.data();if(d.addedBy!=="owner"&&d.orderId)rows.push({uid:u.id,hid:h.id,user:u.data(),data:d});});}
+  for(const u of usersSnap.docs){const hs=await getDocs(query(collection(db,"users",u.id,"history"),orderBy("createdAt","desc")));hs.forEach(h=>{const d=h.data();const status=String(d.status||"Menunggu konfirmasi").trim().toLowerCase();const isCancelled=status==="dibatalkan"||status==="dibatalkan oleh user"||status==="cancelled"||status==="canceled";if(d.addedBy!=="owner"&&d.orderId&&!isCancelled)rows.push({uid:u.id,hid:h.id,user:u.data(),data:d});});}
   rows.sort((a,b)=>(Number(b.data.createdAt)||0)-(Number(a.data.createdAt)||0));
-  if(!rows.length){host.innerHTML='<div class="voucher-meta">Belum ada order dari tombol WhatsApp.</div>';return;}
+  if(!rows.length){host.innerHTML='<div class="voucher-meta">Belum ada pesanan aktif dari tombol WhatsApp.</div>';return;}
   const pending=rows.filter(x=>(x.data.status||"").toLowerCase().includes("menunggu")).length;
   host.innerHTML=`<div class="owner-order-summary">${rows.length} order · ${pending} menunggu konfirmasi</div>`+rows.map(x=>{const d=x.data;const status=d.status||"Menunggu konfirmasi";return `<div class="owner-order-card"><b>${escapeHTML(d.title||"Produk")}</b><div class="voucher-meta">${escapeHTML(x.user.username||d.username||"User")} · ID ${escapeHTML(x.user.userId||d.userId||"-")}</div><div class="voucher-meta">${escapeHTML(d.orderId||"-")} · ${escapeHTML(d.admin||"Admin belum dipilih")}</div><div class="owner-order-price">Rp ${money(d.total??d.price??0)}</div><div class="owner-order-status">Status: <b>${escapeHTML(status)}</b></div><div class="owner-order-actions"><button class="btn-mini vip" onclick="window.setOwnerOrderStatus('${x.uid}','${x.hid}','Dikonfirmasi')">KONFIRMASI</button><button class="btn-mini" onclick="window.setOwnerOrderStatus('${x.uid}','${x.hid}','Diproses')">DIPROSES</button><button class="btn-mini" onclick="window.setOwnerOrderStatus('${x.uid}','${x.hid}','Selesai')">SELESAI</button><button class="btn-mini del" onclick="window.setOwnerOrderStatus('${x.uid}','${x.hid}','Dibatalkan')">BATALKAN</button></div></div>`}).join("");
  }catch(e){host.innerHTML='<div class="voucher-meta">Gagal memuat order: '+escapeHTML(e.message)+'</div>';}
@@ -1417,7 +1479,7 @@ body.site-menu-active{overflow:hidden}
   const q=input.value.trim().toLocaleLowerCase("id");
   const clear=$id("catalogSearchClear");if(clear)clear.style.display=q?"block":"none";
   let visible=0,total=0;
-  ["productGrid","fileGrid"].forEach(id=>{
+  ["productGrid","fileGrid","panelProductGrid"].forEach(id=>{
    const root=$id(id);if(!root)return;
    [...root.children].forEach(card=>{
     if(card.classList.contains("file-empty"))return;
@@ -1431,7 +1493,7 @@ body.site-menu-active{overflow:hidden}
   $id("catalogLiveSearch")?.addEventListener("input",applyCatalogSearch);
   document.addEventListener("keydown",e=>{if(e.key==="Escape"){window.toggleSiteMenu(false);window.closeSiteInfo();}});
   // Keep search results accurate after the app refreshes its product/file grids.
-  const targets=[$id("productGrid"),$id("fileGrid")].filter(Boolean);
+  const targets=[$id("productGrid"),$id("fileGrid"),$id("panelProductGrid")].filter(Boolean);
   if(window.MutationObserver)targets.forEach(target=>new MutationObserver(()=>applyCatalogSearch()).observe(target,{childList:true,subtree:false}));
  });
 })();
@@ -1492,7 +1554,7 @@ body.site-menu-active{overflow:hidden}
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, doc, getDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, doc, getDoc, updateDoc, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 const panelApp=getApp(),panelAuth=getAuth(panelApp),panelDb=getFirestore(panelApp),PANEL_OWNER="owner@jbstore.com";
 let panelUser=null,panelItems=[],panelEditingId=null,panelDraftSlots=[];
 const pe=id=>document.getElementById(id),pesc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),pmoney=v=>Number(v||0).toLocaleString("id-ID");
@@ -1504,7 +1566,53 @@ function showPanelModal(html){ensurePanelModal();pe("panelModalContent").innerHT
 function closePanelModal(){pe("panelModalBackdrop")?.classList.remove("show");}
 function openPanelDetail(p){const slots=Array.isArray(p.slots)?p.slots:[];showPanelModal(`<div style="height:5px;width:70px;border-radius:9px;background:#a33;margin:0 auto 18px"></div><div class="panel-small" style="color:#fb7185;letter-spacing:2px">◷ PILIH DURASI</div><h2>${pesc(p.title)}</h2>${p.image?`<img src="${p.image}" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:""}${p.info?`<div class="panel-info">${pesc(p.info)}</div>`:""}<div class="panel-slots">${slots.length?slots.map((s,i)=>`<button class="panel-slot-option" data-slot="${i}" ${Number(s.stock)<=0?"disabled":""}><span><strong>${pesc(s.duration||"Durasi")}</strong><small style="display:block;color:#aaa;margin-top:4px">Masa aktif ${pesc(s.duration||"-")} · Stok: ${pmoney(s.stock)}</small></span><b>Rp ${pmoney(s.price)}</b></button>`).join(""):'<div class="file-empty">Belum ada durasi tersedia.</div>'}</div><div class="panel-small">Pilih salah satu durasi untuk melanjutkan pesanan.</div>`);pe("panelModalContent").querySelectorAll("[data-slot]").forEach(b=>b.onclick=()=>openPanelCheckout(p,slots[Number(b.dataset.slot)]));}
 function openPanelCheckout(p,s){showPanelModal(`<div class="panel-small" style="color:#fb7185">KONFIRMASI PESANAN</div><h2>${pesc(p.title)} · ${pesc(s.duration)}</h2><div class="panel-info">Harga: Rp ${pmoney(s.price)}\nMasa aktif: ${pesc(s.duration)}\nStok tersedia: ${pmoney(s.stock)}${s.info?"\n\n"+pesc(s.info):""}</div><div class="form-group"><label class="form-label">NAMA PEMBELI</label><input id="panelBuyerName" class="form-control" maxlength="60" placeholder="Masukkan nama kamu"></div><div class="form-group"><label class="form-label">NOMOR HP / WHATSAPP</label><input id="panelBuyerPhone" class="form-control" inputmode="tel" maxlength="20" placeholder="Contoh: 08xxxxxxxxxx"></div><div class="panel-modal-actions"><button class="btn-action btn-cancel" id="panelBack">KEMBALI</button><button class="btn-action btn-save" id="panelContinue">KONFIRMASI</button></div>`);pe("panelBack").onclick=()=>openPanelDetail(p);pe("panelContinue").onclick=()=>{const name=pe("panelBuyerName").value.trim(),phone=pe("panelBuyerPhone").value.trim();if(name.length<2)return panelToast("Masukkan nama yang benar.");if(!/^[0-9+() -]{8,20}$/.test(phone))return panelToast("Nomor HP belum valid.");openPanelAdminChoice(p,s,name,phone);};}
-function openPanelAdminChoice(p,s,name,phone){const order="#PN-"+Date.now().toString().slice(-7);showPanelModal(`<div class="panel-small" style="color:#fb7185">LANGKAH 2 · PILIH ADMIN</div><h2>Konfirmasi Pesanan</h2><div class="panel-info">Produk: ${pesc(p.title)}\nDurasi: ${pesc(s.duration)}\nNama: ${pesc(name)}\nNomor HP: ${pesc(phone)}\nTotal: Rp ${pmoney(s.price)}\nOrder ID: ${order}</div><p class="panel-small">Pilih admin untuk melanjutkan pesanan melalui WhatsApp.</p><div class="wa-btns"><button class="btn-wa-1" id="panelAdmin1">Admin 1</button><button class="btn-wa-2" id="panelAdmin2">Admin 2</button></div>`);const send=async(number,label)=>{const btn=pe(label==="Admin 1"?"panelAdmin1":"panelAdmin2");btn.disabled=true;try{const msg=`Halo Admin, saya ingin memesan produk panel.\n\nNama: ${name}\nNomor HP: ${phone}\nProduk: ${p.title}\nDurasi: ${s.duration}\nHarga: Rp ${pmoney(s.price)}\nOrder ID: ${order}\n\nMohon konfirmasi ketersediaannya.`;window.open(`https://wa.me/${number}?text=${encodeURIComponent(msg)}`,"_blank");panelToast("WhatsApp sedang dibuka. Pastikan pesanan dikirim ke admin.");closePanelModal();}catch(e){btn.disabled=false;panelToast("Gagal membuka WhatsApp: "+e.message)}};pe("panelAdmin1").onclick=()=>send("6283117700295","Admin 1");pe("panelAdmin2").onclick=()=>send("6288268165787","Admin 2");}
+function openPanelAdminChoice(p,s,name,phone){
+ const order="#PN-"+Date.now().toString().slice(-7);
+ showPanelModal(`<div class="panel-small" style="color:#fb7185">LANGKAH 2 · PILIH ADMIN</div><h2>Konfirmasi Pesanan</h2><div class="panel-info">Produk: ${pesc(p.title)}
+Durasi: ${pesc(s.duration)}
+Nama: ${pesc(name)}
+Nomor HP: ${pesc(phone)}
+Total: Rp ${pmoney(s.price)}
+Order ID: ${order}</div><p class="panel-small">Pesanan akan dicatat ke riwayat dan stok dikurangi saat kamu melanjutkan ke WhatsApp.</p><div class="wa-btns"><button class="btn-wa-1" id="panelAdmin1">Admin 1</button><button class="btn-wa-2" id="panelAdmin2">Admin 2</button></div>`);
+ const send=async(number,label)=>{
+  const btn=pe(label==="Admin 1"?"panelAdmin1":"panelAdmin2");
+  btn.disabled=true;
+  const waWindow=window.open("about:blank","_blank");
+  try{
+   if(!panelUser)throw new Error("Sesi login tidak ditemukan. Login ulang lalu coba lagi.");
+   const productRef=doc(panelDb,"products",p.id);
+   const historyRef=doc(collection(panelDb,"users",panelUser.uid,"history"));
+   await runTransaction(panelDb,async tx=>{
+    const snap=await tx.get(productRef);
+    if(!snap.exists())throw new Error("Produk panel sudah tidak tersedia.");
+    const latest=snap.data(),slots=Array.isArray(latest.slots)?latest.slots.map(x=>({...x})):[];
+    const index=slots.findIndex(x=>String(x.duration)===String(s.duration));
+    if(index<0)throw new Error("Durasi ini sudah tidak tersedia.");
+    const stock=Math.max(0,Math.floor(Number(slots[index].stock)||0));
+    if(stock<1)throw new Error("Stok durasi ini sudah habis.");
+    slots[index].stock=stock-1;
+    tx.update(productRef,{slots,updatedAt:Date.now()});
+    tx.set(historyRef,{productId:p.id,title:p.title,type:"panel",category:"Produk Panel",duration:s.duration,price:Number(s.price)||0,total:Number(s.price)||0,discount:0,orderId:order,status:"Menunggu konfirmasi",admin:label,adminNumber:number,buyerName:name,buyerPhone:phone,createdAt:Date.now(),username:panelUser.email||""});
+   });
+   const msg=`Halo Admin, saya ingin memesan produk panel.
+
+Nama: ${name}
+Nomor HP: ${phone}
+Produk: ${p.title}
+Durasi: ${s.duration}
+Harga: Rp ${pmoney(s.price)}
+Order ID: ${order}
+
+Mohon konfirmasi pesanan saya.`;
+   const waUrl=`https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
+   if(waWindow)waWindow.location.href=waUrl;else window.location.href=waUrl;
+   panelToast("Pesanan dicatat. Pastikan pesan WhatsApp berhasil dikirim.");
+   closePanelModal();
+  }catch(e){if(waWindow)waWindow.close();btn.disabled=false;panelToast("Pesanan belum diproses: "+e.message);}
+ };
+ pe("panelAdmin1").onclick=()=>send("6283117700295","Admin 1");
+ pe("panelAdmin2").onclick=()=>send("6288268165787","Admin 2");
+}
 function slotEditorHtml(s={},i){return `<div class="panel-editor-slot" data-slot-index="${i}"><div class="form-group"><label class="form-label">NAMA DURASI</label><input class="form-control ps-duration" value="${pesc(s.duration||"")}" placeholder="Contoh: 3 Jam"></div><div class="owner-panel-row"><div style="flex:1"><label class="form-label">HARGA (RP)</label><input class="form-control ps-price" type="number" min="0" value="${Number(s.price)||0}" placeholder="3500"></div><div style="flex:1"><label class="form-label">STOK</label><input class="form-control ps-stock" type="number" min="0" value="${Number(s.stock)||0}" placeholder="20"></div></div><div class="form-group" style="margin-top:8px"><label class="form-label">INFO DURASI (OPSIONAL)</label><textarea class="form-control ps-info" rows="2" placeholder="Info khusus untuk durasi ini">${pesc(s.info||"")}</textarea></div><button type="button" class="btn-mini del ps-remove">HAPUS SLOT</button></div>`;}
 function openPanelEditor(p=null){if(panelUser?.email!==PANEL_OWNER)return panelToast("Akses ditolak.");panelEditingId=p?.id||null;panelDraftSlots=Array.isArray(p?.slots)?p.slots.map(x=>({...x})):[];showPanelModal(`<div class="panel-small" style="color:#fb7185">OWNER · KELOLA PRODUK PANEL</div><h2>${p?"EDIT PRODUK PANEL":"BUAT PRODUK PANEL"}</h2><div class="form-group"><label class="form-label">FOTO PRODUK</label><input id="panelImageFile" class="form-control" type="file" accept="image/*"><div id="panelImagePreview" style="margin-top:8px">${p?.image?`<img src="${p.image}" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">`:""}</div></div><div class="form-group"><label class="form-label">NAMA PRODUK PANEL</label><input id="panelProductTitle" class="form-control" maxlength="70" value="${pesc(p?.title||"")}" placeholder="Contoh: DRIP WIRE ANDRO / IOS"></div><div class="form-group"><label class="form-label">INFORMASI PRODUK</label><textarea id="panelProductInfo" class="form-control" rows="3" placeholder="Info yang tampil saat produk dibuka">${pesc(p?.info||"")}</textarea></div><div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 8px"><b style="color:#fb7185">SLOT DURASI</b><button class="btn-mini vip" id="panelAddSlot">+ TAMBAH DURASI</button></div><div id="panelSlotEditor">${panelDraftSlots.map((x,i)=>slotEditorHtml(x,i)).join("")}</div><div class="panel-modal-actions"><button class="btn-action btn-cancel" id="panelEditorCancel">BATAL</button><button class="btn-action btn-save" id="panelEditorSave">SIMPAN</button></div>${p?'<button class="btn-action btn-del" style="width:100%;margin-top:10px" id="panelEditorDelete">HAPUS PRODUK PANEL</button>':""}`);let image=p?.image||null;pe("panelImageFile").onchange=()=>{const f=pe("panelImageFile").files?.[0];if(!f)return;if(!f.type.startsWith("image/"))return panelToast("Pilih file gambar.");const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const c=document.createElement("canvas");let w=img.width,h=img.height,max=800;if(w>h&&w>max){h*=max/w;w=max}else if(h>max){w*=max/h;h=max}c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);image=c.toDataURL("image/jpeg",.72);pe("panelImagePreview").innerHTML=`<img src="${image}" style="width:100%;max-height:170px;object-fit:cover;border-radius:10px">`};img.src=r.result};r.readAsDataURL(f);};const redraw=()=>{pe("panelSlotEditor").innerHTML=panelDraftSlots.map((x,i)=>slotEditorHtml(x,i)).join("");pe("panelSlotEditor").querySelectorAll(".ps-remove").forEach(b=>b.onclick=()=>{collectSlots();panelDraftSlots.splice(Number(b.closest("[data-slot-index]").dataset.slotIndex),1);redraw()});};const collectSlots=()=>{if(!pe("panelSlotEditor"))return;panelDraftSlots=[...pe("panelSlotEditor").querySelectorAll("[data-slot-index]")].map(el=>({duration:el.querySelector(".ps-duration").value.trim(),price:Number(el.querySelector(".ps-price").value),stock:Math.max(0,Math.floor(Number(el.querySelector(".ps-stock").value)||0)),info:el.querySelector(".ps-info").value.trim()}));};pe("panelAddSlot").onclick=()=>{collectSlots();panelDraftSlots.push({duration:"",price:0,stock:0,info:""});redraw()};pe("panelEditorCancel").onclick=closePanelModal;pe("panelSlotEditor").querySelectorAll(".ps-remove").forEach(b=>b.onclick=()=>{collectSlots();panelDraftSlots.splice(Number(b.closest("[data-slot-index]").dataset.slotIndex),1);redraw()});pe("panelEditorSave").onclick=async()=>{const title=pe("panelProductTitle").value.trim(),info=pe("panelProductInfo").value.trim();collectSlots();if(!title)return panelToast("Nama produk wajib diisi.");if(!panelDraftSlots.length)return panelToast("Tambahkan minimal satu slot durasi.");if(panelDraftSlots.some(x=>!x.duration||!Number.isFinite(x.price)||x.price<0||!Number.isFinite(x.stock)))return panelToast("Periksa nama durasi, harga, dan stok.");const data={type:"panel",title,image:image||null,info,slots:panelDraftSlots,createdAt:p?.createdAt||Date.now(),updatedAt:Date.now()};const b=pe("panelEditorSave");b.disabled=true;try{if(panelEditingId)await updateDoc(doc(panelDb,"products",panelEditingId),{...data,createdAt:p?.createdAt||Date.now()});else await addDoc(collection(panelDb,"products"),data);panelToast("Produk panel berhasil disimpan.");closePanelModal()}catch(e){b.disabled=false;panelToast("Gagal menyimpan: "+e.message)}};if(p)pe("panelEditorDelete").onclick=async()=>{if(!confirm("Hapus produk panel ini?"))return;try{await deleteDoc(doc(panelDb,"products",p.id));closePanelModal();panelToast("Produk panel dihapus.")}catch(e){panelToast("Gagal menghapus: "+e.message)}};}
 function renderPanelOwnerList(){const host=pe("panelOwnerList");if(!host)return;host.innerHTML=panelItems.length?panelItems.map(p=>`<div class="voucher-card" style="display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b>${pesc(p.title)}</b><div class="voucher-meta">${(p.slots||[]).length} slot durasi</div></div><button class="btn-mini vip" data-edit-panel="${pesc(p.id)}">EDIT</button></div>`).join(""):'<div class="voucher-meta">Belum ada produk panel.</div>';host.querySelectorAll("[data-edit-panel]").forEach(b=>b.onclick=()=>{const p=panelItems.find(x=>x.id===b.dataset.editPanel);if(p)openPanelEditor(p)});}
@@ -1518,3 +1626,13 @@ setTimeout(()=>{ensurePanelCatalog();renderPanelCatalog();},700);
 
 </body>
 </html>
+
+<style id="danz-major-update-style">
+.card-price{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;min-height:54px!important;height:auto!important;padding:9px 12px!important;border:1px solid #68458b!important;border-radius:12px!important;background:linear-gradient(135deg,#21142e,#100d18)!important;box-sizing:border-box!important;max-width:100%!important;overflow:hidden!important;line-height:1.1!important}
+.card-price.discount span:first-child{font-size:12px!important;line-height:1.1!important;color:#aaa!important;white-space:nowrap!important}
+.card-price.discount span:last-child{font-size:clamp(16px,2.3vw,20px)!important;line-height:1.1!important;color:#6ee7b7!important;white-space:nowrap!important}
+.card-price:not(.discount){white-space:nowrap!important}
+.danz-welcome{position:fixed;inset:0;z-index:1200;background:#05030ddd;display:none;align-items:center;justify-content:center;padding:18px}
+.danz-welcome.show{display:flex}.danz-welcome-card{width:100%;max-width:480px;max-height:85vh;overflow:auto;background:linear-gradient(145deg,#21142e,#0d0a12);border:2px solid #8050b4;border-radius:18px;padding:20px;color:#eee;box-shadow:0 20px 70px #000}
+.danz-welcome-card h2{color:#e9d5ff;margin:0 0 8px}.danz-welcome-card li{margin:8px 0;line-height:1.4}.danz-welcome-card .btn-main{width:100%;margin-top:14px}
+</style>
